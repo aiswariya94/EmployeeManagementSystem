@@ -3,8 +3,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.InputMismatchException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 class Employee{
     private int id;
     private String name;
@@ -121,8 +123,64 @@ class EmployeeService {
         for(Employee emp:copy) {
             System.out.println(emp);
         }
-    }    
+    }  
+    public void printNamesAbove(double min) {
+        if(employees.isEmpty()) {
+            System.out.println("No Employees Yet ");
+            return;
+        }
+        employees.values().stream().filter(e->e.getSalary()>min).map(e->e.getName()).forEach(name->System.out.println(name));
     }
+    public void printTotalSalary() {
+        if(employees.isEmpty()) {
+            System.out.println("No Employees Yet ");
+            return;
+        }
+        double total=employees.values().stream().mapToDouble(e->e.getSalary()).sum();
+        System.out.println(total);
+
+    }
+    public void printAverageSalary() {
+        if(employees.isEmpty()) {
+            System.out.println("No Employees Yet ");
+            return;
+        }
+        double average=employees.values().stream().mapToDouble(e->e.getSalary()).average().orElse(0);
+        System.out.println(average);
+    }
+    public void highestPaidEmployee() {
+        if(employees.isEmpty()) {
+            System.out.println("No Employees Yet ");
+            return;
+        }
+        Employee highestSalary=employees.values().stream().max(Comparator.comparing(Employee::getSalary)).orElse(null);
+        System.out.println(highestSalary);
+
+    }
+    public void printCountPerRole() {
+        if(employees.isEmpty()) {
+            System.out.println("No Employees Yet ");
+            return;
+        }
+        Map<String,Long> counts=employees.values().stream().collect(Collectors.groupingBy(Employee::getRole,Collectors.counting()));
+        for(Map.Entry<String,Long> countRoles: counts.entrySet()) {
+            System.out.println(countRoles.getKey() + " " + countRoles.getValue());
+
+        }
+
+    }
+    public void searchByName(String name) {
+       List<Employee> matches= employees.values().stream().filter(e->e.getName().toLowerCase().contains(name.toLowerCase())).toList();
+       if(matches.isEmpty()) {
+        System.out.println(" Not Found ");
+        return;
+       }
+       for(Employee match: matches) {
+        System.out.println(match);
+
+       }
+    }
+}
 
 public class Main {
     public static void main(String[] args) {
@@ -137,8 +195,14 @@ public class Main {
             System.out.println("4.Delete");
             System.out.println("5.View sorted by salary");
             System.out.println("6.View sorted by name");
-             System.out.println("7.View above salary ");
-            System.out.println("8.Exit");
+            System.out.println("7.View above salary ");
+            System.out.println("8.Print names above ");
+            System.out.println("9.Print total salary ");
+            System.out.println("10.Print average salary ");
+            System.out.println("11.Highest paid employee ");
+            System.out.println("12.Print count per role");
+            System.out.println("13. Search by name ");
+            System.out.println("14.Exit");
            
          try{
             System.out.println("Enter Your choice");
@@ -209,15 +273,49 @@ public class Main {
                 service.viewAboveSalary(min);
                 break;
             }
-            case 8: 
+            case 8:
+            {
+                System.out.println("Enter Minimum Salary ");
+                double min=sc.nextDouble();
+                service.printNamesAbove(min);
+                break;
+
+            }
+            case 9:
+            {
+                service.printTotalSalary();
+                break;
+            }
+            case 10:
+            {
+                service.printAverageSalary();
+                break;
+            }
+            case 11:
+            {
+                service.highestPaidEmployee();
+                break;
+
+             }
+             case 12:
+            {
+                service.printCountPerRole();
+                break;
+            }
+            case 13:
+                {
+                    System.out.println("Enter Name");
+                    sc.nextLine();
+                    String name=sc.nextLine();
+                    service.searchByName(name);
+                    break;
+                }
+            case 14: 
             {
                 System.out.println("GoodBye");
                 return; 
-
             }
-
-                
-            }
+    }
 
 
         }
